@@ -17,7 +17,7 @@ export default function VolumeSlider() {
         onClick={toggleMute}
         aria-label={volume === 0 ? 'Unmute' : 'Mute'}
         aria-pressed={volume === 0}
-        className="text-slate-400 hover:text-slate-200 transition-colors"
+        className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-colors"
       >
         <Icon size={18} />
       </button>
@@ -28,7 +28,7 @@ export default function VolumeSlider() {
         value={volume}
         aria-label="Volume"
         onChange={(e) => setVolume(parseInt(e.target.value))}
-        className="h-1 w-24 cursor-pointer appearance-none rounded-full bg-slate-700 accent-indigo-500 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
+        className="h-1 w-24 cursor-pointer appearance-none rounded-full bg-slate-300 dark:bg-slate-700 accent-indigo-500 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-indigo-600 dark:[&::-webkit-slider-thumb]:bg-white"
       />
     </div>
   )

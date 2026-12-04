@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Play, Trash2, FolderOpen, FileText, RefreshCw } from 'lucide-react'
 import TrackList from '../components/playlist/TrackList'
 import Button from '../components/ui/Button'
+import ConfirmModal from '../components/ui/ConfirmModal'
 import { usePlaylistStore } from '../stores/playlistStore'
 import { usePlayerStore } from '../stores/playerStore'
 import type { Track } from '../types'
@@ -26,6 +27,7 @@ export default function PlaylistDetailPage() {
   const deletePlaylist = usePlaylistStore((s) => s.deletePlaylist)
   const refreshYouTubeTracks = usePlaylistStore((s) => s.refreshYouTubeTracks)
   const [refreshing, setRefreshing] = useState(false)
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
 
   const playQueue = usePlayerStore((s) => s.playQueue)
   const playTrack = usePlayerStore((s) => s.playTrack)
@@ -49,12 +51,10 @@ export default function PlaylistDetailPage() {
 
   const playlist = found
 
-  async function handleDelete() {
-    if (confirm('Delete this playlist and all its tracks?')) {
-      await deletePlaylist(playlist.id)
-      toast.info('Playlist deleted')
-      navigate('/playlists')
-    }
+  async function confirmDelete() {
+    await deletePlaylist(playlist.id)
+    toast.info('Playlist deleted')
+    navigate('/playlists')
   }
 
   async function handleImport(files: FileList) {
@@ -173,7 +173,7 @@ export default function PlaylistDetailPage() {
       <div className="mb-6">
         <button
           onClick={() => navigate('/playlists')}
-          className="mb-4 flex items-center gap-1 text-sm text-slate-500 hover:text-slate-300 transition-colors"
+          className="mb-4 flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-slate-300 transition-colors"
         >
           <ArrowLeft size={16} />
           Back
@@ -187,7 +187,7 @@ export default function PlaylistDetailPage() {
             <Play size={28} style={{ color: playlist.color }} />
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="text-2xl font-bold text-slate-100">{playlist.name}</h1>
+            <h1 className="truncate text-2xl font-bold text-slate-900 dark:text-slate-100">{playlist.name}</h1>
             <p className="mt-1 text-sm text-slate-500">
               {playlist.tracks.length} {pluralize(playlist.tracks.length, 'track')}
               {' · '}
@@ -215,7 +215,7 @@ export default function PlaylistDetailPage() {
                   Refresh
                 </Button>
               )}
-              <Button variant="ghost" size="sm" onClick={handleDelete}>
+              <Button variant="ghost" size="sm" aria-label="Delete playlist" onClick={() => setConfirmDeleteOpen(true)}>
                 <Trash2 size={16} />
               </Button>
             </div>
@@ -232,6 +232,14 @@ export default function PlaylistDetailPage() {
         onRemove={(trackId) => removeTrack(playlist.id, trackId)}
         onReorder={(from, to) => reorderTracks(playlist.id, from, to)}
         onImportFiles={handleImport}
+      />
+
+      <ConfirmModal
+        open={confirmDeleteOpen}
+        title="Delete playlist"
+        message="Delete this playlist and all its tracks?"
+        onConfirm={confirmDelete}
+        onClose={() => setConfirmDeleteOpen(false)}
       />
     </div>
   )

@@ -181,15 +181,21 @@ describe('YouTubePlayerService playback', () => {
     expect(onEnd).toHaveBeenCalledTimes(1)
   })
 
-  it('maps embed-disabled and missing videos to onLoadError', async () => {
+  it('maps embed-disabled, private and malformed videos to onLoadError', async () => {
     await init()
     const onLoadError = vi.fn()
-    const loading = rejection(youtubePlayer.load('video-1', { onLoadError }))
 
-    player.config.events.onError?.({ data: 150 })
+    for (const [code, pattern] of [
+      [150, /Embedding disabled/],
+      [100, /not found or private/],
+      [2, /Invalid video ID/],
+    ] as const) {
+      const loading = rejection(youtubePlayer.load('video-1', { onLoadError }))
+      player.config.events.onError?.({ data: code })
+      expect((await loading).message).toMatch(pattern)
+    }
 
-    expect(onLoadError).toHaveBeenCalledTimes(1)
-    expect((await loading).message).toMatch(/Embedding disabled/)
+    expect(onLoadError).toHaveBeenCalledTimes(3)
   })
 
   it('treats other player errors as play errors', async () => {
@@ -257,16 +263,39 @@ describe('YouTubePlayerService playback', () => {
     expect(player.volumeValue).toBe(100)
   })
 
-  it('stops and forgets the current video on unload', async () => {
+  it('stops the video, forgets it and detaches its events on unload', async () => {
     await init()
-    const loading = youtubePlayer.load('video-1')
+    const onEnd = vi.fn()
+    const loading = youtubePlayer.load('video-1', { onEnd })
     player.config.events.onStateChange?.({ data: PLAYER_STATE.CUED })
     await loading
+    youtubePlayer.play()
+    expect(player.state).toBe(PLAYER_STATE.PLAYING)
 
     youtubePlayer.unload()
 
-    expect(player.videoId).toBe('video-1')
+    // stopVideo, not just a bookkeeping reset — the audio has to stop too.
+    expect(player.state).toBe(PLAYER_STATE.CUED)
     expect(youtubePlayer.getVideoId()).toBeNull()
-    expect(player.config.events.onStateChange).toBeDefined()
+
+    // A late ENDED from the IFrame must not advance a queue that is no longer
+    // playing this video.
+    player.config.events.onStateChange?.({ data: PLAYER_STATE.ENDED })
+    expect(onEnd).not.toHaveBeenCalled()
+  })
+
+  it('cancels the pending load timeout when unloaded before the video starts', async () => {
+    await init()
+    vi.useFakeTimers()
+    const onLoadError = vi.fn()
+
+    void youtubePlayer.load('video-1', { onLoadError }).catch(() => {})
+    youtubePlayer.unload()
+
+    vi.advanceTimersByTime(20_000)
+
+    // Otherwise an alarm or a dropped track would still surface a load error
+    // 15s after it was already replaced.
+    expect(onLoadError).not.toHaveBeenCalled()
   })
 })

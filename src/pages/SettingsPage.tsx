@@ -66,25 +66,28 @@ export default function SettingsPage() {
     }
   }
 
+  const isTauri = '__TAURI_INTERNALS__' in window
+  const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.1.2'
+
   return (
     <div className="p-4 sm:p-6">
-      <h1 className="mb-6 text-2xl font-bold text-slate-100">Settings</h1>
+      <h1 className="mb-6 text-2xl font-bold text-slate-900 dark:text-slate-100">Settings</h1>
 
       <div className="space-y-4 max-w-lg">
         <Card>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-slate-800 p-2">
+              <div className="rounded-lg bg-slate-100 p-2 dark:bg-slate-800">
                 {theme === 'dark' ? (
-                  <Moon size={18} className="text-indigo-400" />
+                  <Moon size={18} className="text-indigo-500 dark:text-indigo-400" />
                 ) : theme === 'light' ? (
-                  <Sun size={18} className="text-amber-400" />
+                  <Sun size={18} className="text-amber-500 dark:text-amber-400" />
                 ) : (
-                  <Monitor size={18} className="text-slate-400" />
+                  <Monitor size={18} className="text-slate-500 dark:text-slate-400" />
                 )}
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-200">Theme</p>
+                <p className="text-sm font-medium text-slate-900 dark:text-slate-200">Theme</p>
                 <p className="text-xs text-slate-500">Choose your appearance</p>
               </div>
             </div>
@@ -96,8 +99,8 @@ export default function SettingsPage() {
                 onClick={() => setTheme(value)}
                 className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   theme === value
-                    ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500'
-                    : 'bg-slate-800 text-slate-400 border border-slate-700 hover:border-slate-600'
+                    ? 'bg-indigo-600/15 text-indigo-600 border border-indigo-500 dark:bg-indigo-600/20 dark:text-indigo-400'
+                    : 'bg-slate-100 text-slate-600 border border-slate-300 hover:border-slate-400 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 dark:hover:border-slate-600'
                 }`}
               >
                 <Icon size={16} />
@@ -110,16 +113,16 @@ export default function SettingsPage() {
         <Card>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-slate-800 p-2">
-                <Bell size={18} className="text-slate-400" />
+              <div className="rounded-lg bg-slate-100 p-2 dark:bg-slate-800">
+                <Bell size={18} className="text-slate-500 dark:text-slate-400" />
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-200">Notifications</p>
+                <p className="text-sm font-medium text-slate-900 dark:text-slate-200">Notifications</p>
                 <p className="text-xs text-slate-500">
                   {notifPermission === 'granted'
                     ? 'Enabled'
                     : notifPermission === 'denied'
-                      ? 'Blocked'
+                      ? 'Blocked — enable in browser or system settings'
                       : 'Not configured'}
                 </p>
               </div>
@@ -134,11 +137,11 @@ export default function SettingsPage() {
 
         <Card>
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-slate-800 p-2">
+            <div className="rounded-lg bg-slate-100 p-2 dark:bg-slate-800">
               <Play size={18} className="text-red-500" />
             </div>
             <div className="flex-1">
-              <p className="text-sm font-medium text-slate-200">YouTube API Key</p>
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-200">YouTube API Key</p>
               <p className="text-xs text-slate-500">
                 Optional — enables importing large playlists (3k+ videos) that Invidious can't handle
               </p>
@@ -165,7 +168,7 @@ export default function SettingsPage() {
             href="https://console.cloud.google.com/apis/credentials"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2 inline-flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300"
+            className="mt-2 inline-flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
           >
             Get a free API key <ExternalLink size={12} />
           </a>
@@ -175,11 +178,11 @@ export default function SettingsPage() {
           <Card>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="rounded-lg bg-slate-800 p-2">
-                  <Download size={18} className="text-indigo-400" />
+                <div className="rounded-lg bg-slate-100 p-2 dark:bg-slate-800">
+                  <Download size={18} className="text-indigo-600 dark:text-indigo-400" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-slate-200">Install App</p>
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-200">Install App</p>
                   <p className="text-xs text-slate-500">Add to your home screen</p>
                 </div>
               </div>
@@ -192,11 +195,11 @@ export default function SettingsPage() {
 
         <Card>
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-slate-800 p-2">
-              <HardDrive size={18} className="text-slate-400" />
+            <div className="rounded-lg bg-slate-100 p-2 dark:bg-slate-800">
+              <HardDrive size={18} className="text-slate-500 dark:text-slate-400" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-200">Storage</p>
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-200">Storage</p>
               <p className="text-xs text-slate-500">
                 {storageInfo.totalFiles} files · {formatFileSize(storageInfo.totalSize)}
               </p>
@@ -206,13 +209,17 @@ export default function SettingsPage() {
 
         <Card>
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-slate-800 p-2">
-              <Info size={18} className="text-slate-400" />
+            <div className="rounded-lg bg-slate-100 p-2 dark:bg-slate-800">
+              <Info size={18} className="text-slate-500 dark:text-slate-400" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-200">About</p>
-              <p className="text-xs text-slate-500">AlarmPlaylist v0.1.0</p>
-              <p className="mt-1 text-xs text-slate-400">Wake up to your favorite music. Cross-platform PWA.</p>
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-200">About</p>
+              <p className="text-xs text-slate-500">AlarmPlaylist v{appVersion}</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                {isTauri
+                  ? 'Wake up to your favorite music. Desktop app.'
+                  : 'Wake up to your favorite music. Cross-platform PWA.'}
+              </p>
             </div>
           </div>
         </Card>

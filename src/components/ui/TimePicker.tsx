@@ -22,7 +22,7 @@ export default function TimePicker({ hour, minute, onChange }: TimePickerProps) 
           const h = parseInt(e.target.value)
           onChange(period === 'PM' ? (h % 12) + 12 : h % 12, minute)
         }}
-        className="w-20 rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-center text-2xl font-bold text-slate-100 outline-none focus:border-indigo-500"
+        className="w-20 rounded-lg border border-slate-300 bg-white px-3 py-3 text-center text-2xl font-bold text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
       >
         {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
           <option key={h} value={h}>
@@ -30,12 +30,12 @@ export default function TimePicker({ hour, minute, onChange }: TimePickerProps) 
           </option>
         ))}
       </select>
-      <span className="text-2xl font-bold text-slate-400">:</span>
+      <span className="text-2xl font-bold text-slate-500 dark:text-slate-400">:</span>
       <select
         aria-label="Minute"
         value={minute}
         onChange={(e) => onChange(hour, parseInt(e.target.value))}
-        className="w-20 rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-center text-2xl font-bold text-slate-100 outline-none focus:border-indigo-500"
+        className="w-20 rounded-lg border border-slate-300 bg-white px-3 py-3 text-center text-2xl font-bold text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
       >
         {Array.from({ length: 60 }, (_, i) => i).map((m) => (
           <option key={m} value={m}>
@@ -49,7 +49,9 @@ export default function TimePicker({ hour, minute, onChange }: TimePickerProps) 
           aria-pressed={period === 'AM'}
           onClick={() => setPeriod('AM')}
           className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-            period === 'AM' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+            period === 'AM'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-200 text-slate-600 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
           AM
@@ -59,7 +61,9 @@ export default function TimePicker({ hour, minute, onChange }: TimePickerProps) 
           aria-pressed={period === 'PM'}
           onClick={() => setPeriod('PM')}
           className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-            period === 'PM' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+            period === 'PM'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-200 text-slate-600 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
           PM

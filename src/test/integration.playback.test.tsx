@@ -115,11 +115,8 @@ describe('playback chain (provider → engine → progress bar)', () => {
     howl.duration.mockReturnValue(3)
     howl.seek.mockReturnValue(1.5)
 
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 300))
-    })
-
-    expect(usePlayerStore.getState().progress).toBe(50)
+    // Polling updates the store; wait for it instead of sleeping a fixed time.
+    await waitFor(() => expect(usePlayerStore.getState().progress).toBe(50))
     expect(screen.getByRole('slider', { name: 'Seek' })).toHaveAttribute('aria-valuetext', '0:01 of 0:03')
   })
 

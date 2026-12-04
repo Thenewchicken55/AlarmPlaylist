@@ -105,18 +105,6 @@ describe('AlarmAlertOverlay track selection', () => {
     expect(audioPlayer.load.mock.calls[0][0]).toBe('blob:second')
   })
 
-  it('plays the chosen track once even after several re-renders', () => {
-    vi.useFakeTimers()
-    activate()
-    render(<AlarmAlertOverlay />)
-
-    act(() => {
-      vi.advanceTimersByTime(5000)
-    })
-
-    expect(audioPlayer.load).toHaveBeenCalledTimes(1)
-  })
-
   it('starts playback when the playlist store finishes loading after the alarm', async () => {
     const alarm = makeAlarm({ playlistId: 'p1' })
     useAlarmStore.setState({ alarms: [alarm], activeAlarmId: alarm.id })

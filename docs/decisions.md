@@ -17,8 +17,8 @@ became a pure renderer and no longer calls the hook.
 
 **Consequences.** Pages and layout share one engine and one source of truth for seeking. The rule to
 keep: never call `useTrackPlayback()` twice — two instances would drive two Howler elements and fight
-over the store. Tests: `components.PlaybackProvider.test.tsx`, `components.ProgressBar.test.tsx`,
-`components.AudioPlayer.test.tsx`.
+over the store. Tests: `components.ProgressBar.test.tsx`, `components.AudioPlayer.test.tsx` and
+`integration.playback.test.tsx` (a bar click reaches the engine through the provider).
 
 ---
 

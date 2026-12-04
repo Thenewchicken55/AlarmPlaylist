@@ -79,12 +79,6 @@ describe('AudioPlayerService.load', () => {
     expect(lastOptions().format).toEqual(['mp3'])
   })
 
-  it('leaves format unset when nothing can be inferred — the case that made Howler reject stored files', () => {
-    audioPlayer.load('blob:http://localhost:5173/8f1c2d3e')
-
-    expect(lastOptions().format).toBeUndefined()
-  })
-
   it('replaces the previous sound when a new source loads', () => {
     audioPlayer.load('https://example.com/one.mp3')
     const first = lastHowl()

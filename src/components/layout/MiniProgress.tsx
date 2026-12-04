@@ -12,7 +12,7 @@ export default function MiniProgress() {
   const duration = usePlayerStore((s) => s.duration)
 
   return (
-    <div className="h-0.5 bg-slate-800">
+    <div className="h-0.5 bg-slate-200 dark:bg-slate-800">
       <div className="h-full bg-indigo-500" style={{ width: `${duration > 0 ? Math.min(100, progress) : 0}%` }} />
     </div>
   )

@@ -15,7 +15,7 @@ export default function Toggle({ checked, onChange, disabled, ...rest }: ToggleP
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-        checked ? 'bg-indigo-600' : 'bg-slate-700'
+        checked ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
       <span

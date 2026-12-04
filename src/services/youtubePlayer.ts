@@ -79,7 +79,9 @@ class YouTubePlayerService implements Player {
             modestbranding: 1,
             playsinline: 1,
             rel: 0,
-            origin: window.location.origin,
+            ...(window.location.protocol === 'http:' || window.location.protocol === 'https:'
+              ? { origin: window.location.origin }
+              : {}),
           },
           events: {
             onReady: () => {

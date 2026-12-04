@@ -1,6 +1,20 @@
 import { useRef } from 'react'
-import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable'
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  TouchSensor,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable,
+} from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import TrackRow from './TrackRow'
 import Button from '../ui/Button'
@@ -62,7 +76,11 @@ export default function TrackList({
 }: TrackListProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
@@ -78,12 +96,12 @@ export default function TrackList({
   if (tracks.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <div className="rounded-full bg-slate-800 p-4">
+        <div className="rounded-full bg-slate-200 p-4 dark:bg-slate-800">
           <Upload size={28} className="text-slate-500" />
         </div>
         <div>
-          <p className="text-base font-medium text-slate-400">No tracks yet</p>
-          <p className="mt-1 text-sm text-slate-400">Import audio files to get started</p>
+          <p className="text-base font-medium text-slate-600 dark:text-slate-400">No tracks yet</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Import audio files to get started</p>
         </div>
         <Button variant="secondary" onClick={() => fileInputRef.current?.click()}>
           <Upload size={16} />

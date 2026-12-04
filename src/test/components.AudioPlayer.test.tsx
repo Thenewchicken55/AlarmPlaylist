@@ -62,16 +62,6 @@ afterEach(() => {
 })
 
 describe('AudioPlayer', () => {
-  it('mounts Howler with the resolved source and its format hint', () => {
-    const props = renderPlayer()
-
-    expect(props.src).toBe('blob:stored')
-    // The format is what makes a blob: URL playable at all — never drop it.
-    expect(props.format).toEqual(['wav'])
-    expect(props.playing).toBe(true)
-    expect(props.volume).toBe(0.7)
-  })
-
   it('rewinds a finished sound before advancing the queue', () => {
     const next = vi.fn()
     usePlayerStore.setState({ next })

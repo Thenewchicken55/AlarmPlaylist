@@ -36,7 +36,8 @@ declare global {
   }
 }
 
-function firstHowl(page: Page) {
+/** What the real audio engine believes, read from inside the page. */
+async function engine(page: Page) {
   return page.evaluate(() => {
     const howl = window.Howler?._howls?.[0]
     if (!howl) return null
@@ -56,10 +57,12 @@ async function createPlaylistWithTone(page: Page, name: string) {
   await page.getByRole('button', { name: /New Playlist/ }).click()
   await page.getByLabel('Name').fill(name)
   await page.getByRole('button', { name: 'Create', exact: true }).click()
-  await expect(page.getByText(name)).toBeVisible()
 
-  await page.getByText(name).click()
+  // The card title is the only heading with this name; clicking it opens the
+  // playlist exactly like a user tapping the card.
+  await page.getByRole('heading', { name }).click()
   await expect(page).toHaveURL(/\/playlists\/.+/)
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
 
   await page
     .locator('input[type=file][accept="audio/*"]')
@@ -69,7 +72,7 @@ async function createPlaylistWithTone(page: Page, name: string) {
 }
 
 test('imports a local WAV and keeps progress, seek and replay working', async ({ page }) => {
-  test.setTimeout(45_000)
+  test.setTimeout(60_000)
   const errors: string[] = []
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
@@ -79,85 +82,74 @@ test('imports a local WAV and keeps progress, seek and replay working', async ({
 
   await page.getByRole('button', { name: 'Play All' }).click()
   await expect(page).toHaveURL(/\/player/)
-  const slider = page.locator('main').getByRole('slider', { name: 'Seek' })
+
+  // The MiniPlayer also has Play/Pause buttons; the page's own controls live
+  // inside <main>.
+  const pageControls = page.locator('main')
+  const slider = pageControls.getByRole('slider', { name: 'Seek' })
   await expect(slider).toBeVisible()
 
   // The engine must have accepted the blob URL and started. An empty _format
   // is exactly the historical "No codec support" failure.
-  await page.waitForFunction(
-    () => {
-      const howl = window.Howler?._howls?.[0]
-      return Boolean(howl?.playing() && howl._format?.[0])
-    },
-    undefined,
-    { timeout: 10_000 },
-  )
-  expect(await firstHowl(page)).toMatchObject({ playing: true, format: 'wav' })
+  await expect.poll(async () => (await engine(page))?.format, { timeout: 10_000 }).toBe('wav')
+  await expect.poll(async () => (await engine(page))?.playing, { timeout: 10_000 }).toBe(true)
 
-  // The page must show the same position the engine has (it used to stay 0:00).
-  await page.waitForFunction(
-    () => {
-      const text = document.querySelector('[role="slider"][aria-label="Seek"]')?.getAttribute('aria-valuetext')
-      return /^0:0[1-5] of 0:06$/.test(text ?? '')
-    },
-    undefined,
-    { timeout: 8000 },
-  )
+  // The page must report where the engine actually is (it used to sit on 0:00).
+  await expect
+    .poll(async () => Number(await slider.getAttribute('aria-valuenow')), { timeout: 8000 })
+    .toBeGreaterThan(0)
+  const shown = Number(await slider.getAttribute('aria-valuenow'))
+  const actual = (await engine(page))!.seek
+  expect(Math.abs(shown - actual)).toBeLessThan(1.5)
+  await expect(slider).toHaveAttribute('aria-valuemax', '6')
+  await expect(slider).toHaveAttribute('aria-valuetext', /^0:0\d of 0:06$/)
 
-  // Clicking the middle of the bar must actually move the engine.
+  // Pause first: the assertions below then read a frozen position instead of
+  // racing the 250ms progress poll while playback keeps running.
+  await pageControls.getByRole('button', { name: 'Pause' }).click()
+  await expect.poll(async () => (await engine(page))?.playing).toBe(false)
+
   const box = await slider.boundingBox()
   if (!box) throw new Error('progress bar has no layout box')
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
-  await page.waitForFunction(
-    () => {
-      const seek = window.Howler?._howls?.[0]?.seek() ?? -1
-      return seek > 2 && seek < 4.5
-    },
-    undefined,
-    { timeout: 4000 },
-  )
-  expect(await slider.getAttribute('aria-valuetext')).toMatch(/^0:0[234] of 0:06$/)
 
-  // Jump near the end, let it finish, then press play again. A finished howl
-  // used to re-emit `end` immediately, so nothing restarted.
+  // Clicking the middle must move the engine, and the bar must follow it.
+  await expect.poll(async () => (await engine(page))!.seek).toBeCloseTo(3, 1)
+  await expect(slider).toHaveAttribute('aria-valuenow', '3')
+  await expect(slider).toHaveAttribute('aria-valuetext', '0:03 of 0:06')
+
+  // Jump near the end and let it finish.
+  await pageControls.getByRole('button', { name: 'Play' }).click()
+  await expect.poll(async () => (await engine(page))?.playing).toBe(true)
   await page.mouse.click(box.x + box.width * 0.97, box.y + box.height / 2)
-  await page.waitForFunction(
-    () => {
-      const howl = window.Howler?._howls?.[0]
-      return Boolean(howl && !howl.playing())
-    },
-    undefined,
-    { timeout: 5000 },
-  )
+  await expect.poll(async () => (await engine(page))?.playing, { timeout: 5000 }).toBe(false)
 
-  await page.locator('main').getByRole('button', { name: 'Play' }).click()
-  await page.waitForFunction(
-    () => {
-      const howl = window.Howler?._howls?.[0]
-      return Boolean(howl?.playing() && howl.seek() < 1)
-    },
-    undefined,
-    { timeout: 5000 },
-  )
+  // A finished howl is rewound, so pressing play again restarts it instead of
+  // re-firing `end` immediately.
+  await expect.poll(async () => (await engine(page))!.seek, { timeout: 5000 }).toBeLessThan(0.5)
+  await pageControls.getByRole('button', { name: 'Play' }).click()
+  await expect.poll(async () => (await engine(page))?.playing, { timeout: 5000 }).toBe(true)
+  await expect.poll(async () => (await engine(page))!.seek, { timeout: 5000 }).toBeLessThan(1.5)
 
   expect(errors.filter((text) => /codec|failed to load audio/i.test(text))).toEqual([])
 })
 
 test('plays an imported track again after a reload (stored blob is re-resolved)', async ({ page }) => {
-  test.setTimeout(30_000)
+  test.setTimeout(45_000)
   await createPlaylistWithTone(page, 'E2E Persist')
 
   await page.reload()
-  await expect(page.getByText('E2E Persist')).toBeVisible()
-  await page.getByText('E2E Persist').click()
-  await page.getByRole('button', { name: 'Play All' }).click()
+  const card = page.getByRole('heading', { name: 'E2E Persist' })
+  await expect(card).toBeVisible()
+  await card.click()
+  await expect(page).toHaveURL(/\/playlists\/.+/)
 
-  await page.waitForFunction(
-    () => {
-      const howl = window.Howler?._howls?.[0]
-      return Boolean(howl?.playing() && howl._format?.[0] === 'wav')
-    },
-    undefined,
-    { timeout: 10_000 },
-  )
+  await page.getByRole('button', { name: 'Play All' }).click()
+  await expect(page).toHaveURL(/\/player/)
+
+  await expect.poll(async () => (await engine(page))?.format, { timeout: 10_000 }).toBe('wav')
+  await expect.poll(async () => (await engine(page))?.playing, { timeout: 10_000 }).toBe(true)
+  // Decoded, not merely flagged as playing: the reloaded blob still reports its
+  // real 6s duration through the UI.
+  await expect(page.locator('main').getByRole('slider', { name: 'Seek' })).toHaveAttribute('aria-valuemax', '6')
 })

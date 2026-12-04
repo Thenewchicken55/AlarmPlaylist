@@ -11,6 +11,7 @@ import { useAlarmScheduler } from './hooks/useAlarmScheduler'
 import { useServiceWorkerAlarmSync } from './hooks/useServiceWorkerAlarmSync'
 import { useAlarmStore } from './stores/alarmStore'
 import { usePlaylistStore } from './stores/playlistStore'
+import { useUIStore } from './stores/uiStore'
 import { alarmScheduler } from './services/alarmScheduler'
 import YouTubePlayerHost from './components/player/YouTubePlayerHost'
 import PlaybackProvider from './components/player/PlaybackProvider'
@@ -31,6 +32,7 @@ export default function App() {
   const loadAlarms = useAlarmStore((s) => s.loadAlarms)
   const loadPlaylists = usePlaylistStore((s) => s.loadPlaylists)
   const alarms = useAlarmStore((s) => s.alarms)
+  const theme = useUIStore((s) => s.theme)
 
   useEffect(() => {
     loadAlarms()
@@ -61,10 +63,11 @@ export default function App() {
             <Route path="/playlists/:id" element={<PlaylistDetailPage />} />
             <Route path="/player" element={<PlayerPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="*" element={<Navigate to="/alarms" replace />} />
           </Routes>
         </AppShell>
       </PlaybackProvider>
-      <Toaster position="bottom-center" />
+      <Toaster position="bottom-center" theme={theme} />
       <AlarmAlertOverlay />
     </>
   )

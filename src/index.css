@@ -1,6 +1,12 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: light;
+}
+
+html.dark {
   color-scheme: dark;
 }
 
@@ -20,10 +26,15 @@ body {
     Helvetica,
     Arial,
     sans-serif;
-  background-color: #020617;
-  color: #e2e8f0;
+  background-color: #f8fafc;
+  color: #0f172a;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html.dark body {
+  background-color: #020617;
+  color: #e2e8f0;
 }
 
 /* Respect users who prefer reduced motion — disable the many animate-pulse /

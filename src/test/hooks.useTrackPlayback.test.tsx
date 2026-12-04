@@ -73,15 +73,21 @@ describe('useTrackPlayback (local files)', () => {
     expect(result.current.format).toEqual(['mp3'])
   })
 
-  it('skips a stored file whose audio is gone instead of hanging', async () => {
-    getAudioSource.mockResolvedValue(undefined)
-
-    usePlayerStore.setState({ currentTrack: blobTrack, queue: [blobTrack], queueIndex: 0, isPlaying: true })
+  it('skips a stored file whose audio is gone and keeps the queue playing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const missing = makeTrack({ id: 'gone', title: 'Gone', blobId: 'blob-missing' })
+    const playable = makeTrack({ id: 'ok', title: 'Ok', blobId: 'blob-ok' })
+    getAudioSource.mockImplementation(async (id: string) =>
+      id === 'blob-missing' ? undefined : { url: 'blob:playable', format: 'wav' },
+    )
+    usePlayerStore.setState({ currentTrack: missing, queue: [missing, playable], queueIndex: 0, isPlaying: true })
 
     const { result } = renderHook(() => useTrackPlayback())
 
-    await waitFor(() => expect(getAudioSource).toHaveBeenCalled())
-    expect(result.current.url).toBeUndefined()
+    await waitFor(() => expect(usePlayerStore.getState().currentTrack?.id).toBe('ok'))
+    await waitFor(() => expect(result.current.url).toBe('blob:playable'))
+    expect(getAudioSource).toHaveBeenCalledWith('blob-missing')
+    expect(getAudioSource).toHaveBeenCalledWith('blob-ok')
   })
 
   it('stops instead of playing silence when a track has no source at all', async () => {

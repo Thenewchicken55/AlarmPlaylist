@@ -11,9 +11,9 @@ function AlbumArtComponent({ size = 'lg' }: AlbumArtProps) {
 
   return (
     <div
-      className={`${dim} flex flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-900 to-slate-900 shadow-lg`}
+      className={`${dim} flex flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-100 to-slate-200 shadow-lg dark:from-indigo-900 dark:to-slate-900`}
     >
-      <Music size={isLg ? 48 : 20} className="text-indigo-400/60" />
+      <Music size={isLg ? 48 : 20} className="text-indigo-500/70 dark:text-indigo-400/60" />
     </div>
   )
 }

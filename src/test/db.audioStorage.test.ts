@@ -23,13 +23,14 @@ describe('getAudioSource', () => {
     expect(source?.format).toBe('m4a')
   })
 
-  it('does not throw when neither the filename nor the stored MIME type yield a format', async () => {
-    const id = await storeAudioFile(new File(['audio'], 'recording', { type: 'audio/ogg' }))
+  it('still resolves a URL when neither the filename nor the MIME type name a format', async () => {
+    const id = await storeAudioFile(new File(['audio'], 'recording', { type: '' }))
 
     const source = await getAudioSource(id)
 
-    await expect(getAudioSource(id)).resolves.toBeDefined()
-    // IndexedDB does not guarantee a MIME type round-trips, so this must not throw.
+    // Resolving the file must not depend on knowing its format; the player
+    // decides what to do with a source Howler cannot decode.
+    expect(source?.url).toBe('blob:stored-file')
     expect(source?.format).toBeUndefined()
   })
 

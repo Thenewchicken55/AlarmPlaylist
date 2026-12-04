@@ -62,10 +62,9 @@ returned the context default `seek: () => {}` — for local and YouTube playback
 _Fix:_ playback state is owned above the router by `PlaybackProvider`, which publishes `seek` to every
 page and renders `AudioPlayer` as a pure renderer. `AudioPlayer` no longer calls `useTrackPlayback`
 itself, so there is still exactly one engine instance. Tests:
-`src/test/components.PlaybackProvider.test.tsx` (a page below the provider receives the real seek),
 `src/test/components.ProgressBar.test.tsx` (pointer and keyboard mapping),
-`src/test/integration.playback.test.tsx` (a real click reaches the engine) and `e2e/playback.spec.ts`
-(click-to-seek in Chromium).
+`src/test/integration.playback.test.tsx` (a real click reaches the engine through the provider) and
+`e2e/playback.spec.ts` (click-to-seek in Chromium).
 
 ### Alarm overlay flickered through tracks
 

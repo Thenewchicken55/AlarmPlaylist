@@ -99,7 +99,7 @@ export default function AlarmFormModal({ open, onClose, editAlarm }: AlarmFormMo
         />
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-slate-300">Time</label>
+          <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Time</label>
           <TimePicker
             hour={hour}
             minute={minute}
@@ -111,13 +111,15 @@ export default function AlarmFormModal({ open, onClose, editAlarm }: AlarmFormMo
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-slate-300">Repeat</label>
+          <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Repeat</label>
           <DayPicker days={days} onChange={setDays} />
-          {days.length === 0 && <p className="text-xs text-slate-400">No days selected: this alarm will not repeat.</p>}
+          {days.length === 0 && (
+            <p className="text-xs text-slate-500 dark:text-slate-400">No days selected: this alarm will not repeat.</p>
+          )}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="alarm-playlist" className="text-sm font-medium text-slate-300">
+          <label htmlFor="alarm-playlist" className="text-sm font-medium text-slate-700 dark:text-slate-300">
             Playlist
           </label>
           <select
@@ -127,7 +129,7 @@ export default function AlarmFormModal({ open, onClose, editAlarm }: AlarmFormMo
               setPlaylistId(e.target.value || null)
               setSpecificTrackId(null)
             }}
-            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="">No playlist (system sound)</option>
             {playlists.map((p) => (
@@ -140,15 +142,15 @@ export default function AlarmFormModal({ open, onClose, editAlarm }: AlarmFormMo
 
         {selectedPlaylist && selectedPlaylist.tracks.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-slate-300">Song</label>
+            <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Song</label>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setSpecificTrackId(null)}
                 className={`flex-1 rounded-lg border px-3 py-2 text-sm transition-colors ${
                   specificTrackId === null
-                    ? 'border-indigo-500 bg-indigo-600/20 text-indigo-400'
-                    : 'border-slate-700 bg-slate-800 text-slate-400'
+                    ? 'border-indigo-500 bg-indigo-600/15 text-indigo-600 dark:bg-indigo-600/20 dark:text-indigo-400'
+                    : 'border-slate-300 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
                 }`}
               >
                 Random
@@ -157,7 +159,7 @@ export default function AlarmFormModal({ open, onClose, editAlarm }: AlarmFormMo
                 aria-label="Specific track"
                 value={specificTrackId ?? ''}
                 onChange={(e) => setSpecificTrackId(e.target.value || null)}
-                className="flex-[2] rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+                className="flex-[2] min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               >
                 <option value="">Specific track...</option>
                 {selectedPlaylist.tracks.map((t) => (
@@ -171,7 +173,7 @@ export default function AlarmFormModal({ open, onClose, editAlarm }: AlarmFormMo
         )}
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="alarm-volume" className="text-sm font-medium text-slate-300">
+          <label htmlFor="alarm-volume" className="text-sm font-medium text-slate-700 dark:text-slate-300">
             Volume: {volume}%
           </label>
           <input
@@ -181,13 +183,13 @@ export default function AlarmFormModal({ open, onClose, editAlarm }: AlarmFormMo
             max={100}
             value={volume}
             onChange={(e) => setVolume(parseInt(e.target.value))}
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-700 accent-indigo-500"
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-300 dark:bg-slate-700 accent-indigo-500"
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-300">Fade in</span>
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Fade in</span>
             <Toggle checked={fadeIn} onChange={setFadeIn} aria-label="Fade in" />
           </div>
           {fadeIn && (
@@ -203,7 +205,7 @@ export default function AlarmFormModal({ open, onClose, editAlarm }: AlarmFormMo
                   max={120}
                   value={fadeInDuration}
                   onChange={(e) => setFadeInDuration(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-16 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-sm text-slate-100 outline-none focus:border-indigo-500"
+                  className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                 />
                 <span className="text-xs text-slate-500">seconds</span>
               </div>
@@ -212,8 +214,8 @@ export default function AlarmFormModal({ open, onClose, editAlarm }: AlarmFormMo
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-slate-300">Snooze</label>
-          <div className="flex gap-3">
+          <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Snooze</label>
+          <div className="flex flex-wrap gap-3 sm:flex-nowrap">
             <div className="flex flex-1 items-center gap-2">
               <input
                 type="number"
@@ -222,7 +224,7 @@ export default function AlarmFormModal({ open, onClose, editAlarm }: AlarmFormMo
                 max={60}
                 value={snoozeMinutes}
                 onChange={(e) => setSnoozeMinutes(Math.max(1, parseInt(e.target.value) || 1))}
-                className="w-16 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-sm text-slate-100 outline-none focus:border-indigo-500"
+                className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
               <span className="text-xs text-slate-500">minutes</span>
             </div>
@@ -234,7 +236,7 @@ export default function AlarmFormModal({ open, onClose, editAlarm }: AlarmFormMo
                 max={20}
                 value={maxSnoozes}
                 onChange={(e) => setMaxSnoozes(Math.max(0, parseInt(e.target.value) || 0))}
-                className="w-16 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-sm text-slate-100 outline-none focus:border-indigo-500"
+                className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
               <span className="text-xs text-slate-500">max times (0 = unlimited)</span>
             </div>
